@@ -2,7 +2,7 @@
 
 import Cal, { getCalApi } from '@calcom/embed-react'
 import { useEffect, useState } from 'react'
-import styles from '@/styles/correspondence.module.css'
+import styles from './scheduling.module.css'
 
 export function CalBooking({
     calLink,

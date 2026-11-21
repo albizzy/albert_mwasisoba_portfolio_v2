@@ -1,101 +1,57 @@
 'use client'
 
-import { useActionState, useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { ArrowUpRight, Check, LoaderCircle } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { TextLink } from '@/components/ui/text-link'
 import { routes } from '@/config/routes'
-import { submitContact } from '../actions'
-import {
-    contactFields,
-    emptyContactValues,
-    initialFormState,
-    type ContactValues,
-    type FormState,
-} from '../schema'
+import { contactFields } from '../schema'
+import styles from '../styles/contact.module.css'
 import { FormField } from './form-field'
 import { Turnstile } from './turnstile'
-import styles from '@/styles/correspondence.module.css'
+import { useContactForm } from './use-contact-form'
 
-export function ContactForm({
-    ready,
-    siteKey,
-    publicEmail,
-}: {
+export interface ContactFormProps {
     ready: boolean
     siteKey: string
     publicEmail: string | null
-}) {
-    const formRef = useRef<HTMLFormElement>(null)
-    const feedbackRef = useRef<HTMLDivElement>(null)
-    const submission = useRef<{ id: string; createdAt: number } | null>(null)
-    const [values, setValues] = useState<ContactValues>(emptyContactValues)
-    const [token, setToken] = useState('')
-    const [attempt, setAttempt] = useState(0)
-    const [state, action, pending] = useActionState(
-        async (previous: FormState, form: FormData) => {
-            submission.current ??= {
-                id: crypto.randomUUID(),
-                createdAt: Date.now(),
-            }
-            form.set('submissionId', submission.current.id)
-            form.set('createdAt', String(submission.current.createdAt))
-            form.set('cf-turnstile-response', token)
-            try {
-                return await submitContact(previous, form)
-            } catch {
-                return {
-                    status: 'error',
-                    message:
-                        'The connection was interrupted. Please try again.',
-                } as FormState
-            } finally {
-                setToken('')
-                setAttempt((value) => value + 1)
-            }
-        },
-        initialFormState
-    )
+}
 
-    useEffect(() => {
-        if (state.status === 'idle') return
-        const invalid = formRef.current?.querySelector<HTMLElement>(
-            '[aria-invalid="true"]'
-        )
-        if (invalid) invalid.focus()
-        else feedbackRef.current?.focus()
-    }, [state])
+export function ContactForm({ ready, siteKey, publicEmail }: ContactFormProps) {
+    const {
+        formRef,
+        feedbackRef,
+        values,
+        token,
+        attempt,
+        state,
+        action,
+        isPending,
+        setToken,
+        updateFieldValue,
+    } = useContactForm()
 
-    if (state.status === 'success')
+    if (state.status === 'success') {
         return (
-            <div
-                ref={feedbackRef}
-                tabIndex={-1}
-                role="status"
-                className={styles.success}
-            >
-                <span className={styles.successIcon}>
-                    <Check aria-hidden="true" />
-                </span>
-                <h2 className={styles.successTitle}>A conversation started.</h2>
-                <p className={styles.status}>{state.message}</p>
-                <Button asChild variant="editorial" size="pill">
-                    <Link href={routes.schedule}>
-                        Book a call <ArrowUpRight aria-hidden="true" />
-                    </Link>
-                </Button>
-            </div>
+            <ContactSuccessState
+                feedbackRef={feedbackRef}
+                message={state.message}
+            />
         )
+    }
 
     return (
         <form
             ref={formRef}
             action={action}
-            aria-busy={pending}
+            aria-busy={isPending}
             className={styles.form}
         >
-            <fieldset disabled={pending || !ready} className={styles.formGrid}>
+            <fieldset
+                disabled={isPending || !ready}
+                className={styles.formGrid}
+            >
                 <legend className="sr-only">
                     Tell me what you’re building
                 </legend>
@@ -115,10 +71,7 @@ export function ContactForm({
                             maxLength={field.maxLength}
                             value={values[field.name]}
                             onChange={(event) =>
-                                setValues((current) => ({
-                                    ...current,
-                                    [field.name]: event.target.value,
-                                }))
+                                updateFieldValue(field.name, event.target.value)
                             }
                             error={state.errors?.[field.name]}
                         />
@@ -133,6 +86,7 @@ export function ContactForm({
                     )
                 })}
             </fieldset>
+
             <div className="hidden" aria-hidden="true">
                 <label htmlFor="contact-website">Leave this field empty</label>
                 <input
@@ -142,29 +96,18 @@ export function ContactForm({
                     autoComplete="off"
                 />
             </div>
+
             <div className={styles.formFooter}>
-                {ready && (
+                {ready ? (
                     <Turnstile
                         key={attempt}
                         siteKey={siteKey}
                         onToken={setToken}
                     />
+                ) : (
+                    <UnavailableNotice publicEmail={publicEmail} />
                 )}
-                {!ready && (
-                    <p role="status" className={styles.status}>
-                        The message form is temporarily unavailable.{' '}
-                        {publicEmail ? (
-                            <TextLink href={`mailto:${publicEmail}`}>
-                                Email me directly
-                            </TextLink>
-                        ) : (
-                            <TextLink href={routes.schedule}>
-                                Check call availability
-                            </TextLink>
-                        )}
-                        .
-                    </p>
-                )}
+
                 {state.message && (
                     <div
                         ref={feedbackRef}
@@ -175,13 +118,14 @@ export function ContactForm({
                         {state.message}
                     </div>
                 )}
+
                 <Button
-                    disabled={pending || !ready || !token}
+                    disabled={isPending || !ready || !token}
                     type="submit"
                     variant="editorialDark"
                     size="pill"
                 >
-                    {pending ? (
+                    {isPending ? (
                         <>
                             <LoaderCircle
                                 className="animate-spin"
@@ -195,6 +139,7 @@ export function ContactForm({
                         </>
                     )}
                 </Button>
+
                 <p className={styles.finePrint}>
                     Your details are used to respond to your inquiry. This form
                     uses Resend for email delivery and Cloudflare Turnstile for
@@ -202,5 +147,53 @@ export function ContactForm({
                 </p>
             </div>
         </form>
+    )
+}
+
+interface ContactSuccessStateProps {
+    feedbackRef: RefObject<HTMLDivElement | null>
+    message: string
+}
+
+function ContactSuccessState({
+    feedbackRef,
+    message,
+}: ContactSuccessStateProps) {
+    return (
+        <div
+            ref={feedbackRef}
+            tabIndex={-1}
+            role="status"
+            className={styles.success}
+        >
+            <span className={styles.successIcon}>
+                <Check aria-hidden="true" />
+            </span>
+            <h2 className={styles.successTitle}>A conversation started.</h2>
+            <p className={styles.status}>{message}</p>
+            <Button asChild variant="editorial" size="pill">
+                <Link href={routes.schedule}>
+                    Book a call <ArrowUpRight aria-hidden="true" />
+                </Link>
+            </Button>
+        </div>
+    )
+}
+
+function UnavailableNotice({ publicEmail }: { publicEmail: string | null }) {
+    return (
+        <p role="status" className={styles.status}>
+            The message form is temporarily unavailable.{' '}
+            {publicEmail ? (
+                <TextLink href={`mailto:${publicEmail}`}>
+                    Email me directly
+                </TextLink>
+            ) : (
+                <TextLink href={routes.schedule}>
+                    Check call availability
+                </TextLink>
+            )}
+            .
+        </p>
     )
 }

@@ -7,10 +7,10 @@ import { cn } from '@/lib/utils'
 import { isActive } from '@/helpers'
 
 export type NavItemProps = React.ComponentProps<typeof Link> & {
-    type?: keyof typeof backgroundClasses
+    type?: keyof typeof BACKGROUND_CLASSES
 }
 
-const backgroundClasses = {
+const BACKGROUND_CLASSES = {
     nav: 'bg-transparent hover:bg-white/8',
     footer: 'bg-transparent hover:bg-white/5',
 } as const
@@ -23,7 +23,7 @@ export function NavItem({
     ...rest
 }: NavItemProps) {
     const pathname = usePathname()
-    const active = isActive(pathname, href.toString())
+    const isCurrentRoute = isActive(pathname, href.toString())
 
     const baseClass =
         'w-full group relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl px-4 py-3'
@@ -33,11 +33,11 @@ export function NavItem({
     return (
         <Link
             href={href}
-            aria-current={active ? 'page' : undefined}
+            aria-current={isCurrentRoute ? 'page' : undefined}
             className={cn(
                 baseClass,
                 transitionClass,
-                backgroundClasses[type],
+                BACKGROUND_CLASSES[type],
                 className
             )}
             {...rest}

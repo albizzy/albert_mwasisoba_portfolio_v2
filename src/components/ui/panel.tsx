@@ -4,7 +4,6 @@ import styles from './panel.module.css'
 
 type PanelProps = Omit<ComponentPropsWithoutRef<'section'>, 'title'> & {
     as?: 'section' | 'div' | 'article'
-    /** Folder tab above the sheet. Pass a heading element to make it one. */
     tab?: ReactNode
     title?: ReactNode
     titleId?: string
@@ -12,10 +11,6 @@ type PanelProps = Omit<ComponentPropsWithoutRef<'section'>, 'title'> & {
     bodyClassName?: string
 }
 
-/**
- * The site's primary container: a bordered sheet, optionally filed under a
- * folder tab, as on the home page's case study.
- */
 export function Panel({
     as: Component = 'section',
     tab,
@@ -27,12 +22,12 @@ export function Panel({
     children,
     ...props
 }: PanelProps) {
-    const labelledBy =
-        props['aria-label'] || props['aria-labelledby']
-            ? props['aria-labelledby']
-            : title
-              ? titleId
-              : undefined
+    const labelledBy = resolvePanelAriaLabelledBy({
+        ariaLabel: props['aria-label'],
+        ariaLabelledBy: props['aria-labelledby'],
+        title,
+        titleId,
+    })
 
     return (
         <Component
@@ -54,4 +49,22 @@ export function Panel({
             </div>
         </Component>
     )
+}
+
+interface PanelLabelOptions {
+    ariaLabel?: string
+    ariaLabelledBy?: string
+    title?: ReactNode
+    titleId?: string
+}
+
+function resolvePanelAriaLabelledBy({
+    ariaLabel,
+    ariaLabelledBy,
+    title,
+    titleId,
+}: PanelLabelOptions): string | undefined {
+    if (ariaLabel || ariaLabelledBy) return ariaLabelledBy
+    if (title) return titleId
+    return undefined
 }

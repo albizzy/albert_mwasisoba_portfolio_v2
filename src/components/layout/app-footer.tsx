@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { usePathname } from 'next/navigation' // 1. Import usePathname
+import { usePathname } from 'next/navigation'
 import { Typography } from '@/components/ui/typography'
 import { Button } from '@/components/ui/button'
 import { SocialLinks } from '@/components/ui/social-links'
@@ -14,7 +14,35 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { siteConfig, routes } from '@/config'
 import styles from './app-footer.module.css'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(useGSAP, ScrollTrigger)
+
+const COLLAPSED_FOOTER_BOX_STYLE = {
+    width: '120px',
+    height: '60px',
+    borderRadius: '100px',
+} as const
+
+const EXPANDED_FOOTER_BOX_VARS: gsap.TweenVars = {
+    width: '100%',
+    height: '100%',
+    borderRadius: '0px 0px 0px 0px',
+    marginBottom: '0px',
+    ease: 'none',
+}
+
+const FOOTER_CONTENT_HIDDEN_VARS: gsap.TweenVars = {
+    opacity: 0,
+    y: 30,
+}
+
+const FOOTER_CONTENT_VISIBLE_VARS: gsap.TweenVars = {
+    opacity: 1,
+    y: 0,
+    ease: 'power2.out',
+}
+
+const FOOTER_SCROLL_SCRUB_SECONDS = 1
+const FOOTER_CONTENT_TIMELINE_OFFSET = '-=0.4'
 
 export function AppFooter() {
     const pathname = usePathname()
@@ -26,48 +54,33 @@ export function AppFooter() {
 
     useGSAP(
         () => {
-            if (!sectionRef.current || !boxRef.current) return
+            const section = sectionRef.current
+            const box = boxRef.current
+            if (!section || !box) return
 
             ScrollTrigger.refresh()
 
-            const tl = gsap.timeline({
+            const timeline = gsap.timeline({
                 scrollTrigger: {
-                    trigger: sectionRef.current,
+                    trigger: section,
                     start: 'top bottom',
                     end: 'bottom bottom',
-                    scrub: 1,
+                    scrub: FOOTER_SCROLL_SCRUB_SECONDS,
                 },
             })
 
-            tl.fromTo(
-                boxRef.current,
-                {
-                    width: '120px',
-                    height: '60px',
-                    borderRadius: '100px',
-                },
-                {
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: '0px 0px 0px 0px',
-                    marginBottom: '0px',
-                    ease: 'none',
-                }
+            timeline.fromTo(
+                box,
+                { ...COLLAPSED_FOOTER_BOX_STYLE },
+                EXPANDED_FOOTER_BOX_VARS
             )
 
             if (contentRef.current) {
-                tl.fromTo(
+                timeline.fromTo(
                     contentRef.current,
-                    {
-                        opacity: 0,
-                        y: 30,
-                    },
-                    {
-                        opacity: 1,
-                        y: 0,
-                        ease: 'power2.out',
-                    },
-                    '-=0.4'
+                    FOOTER_CONTENT_HIDDEN_VARS,
+                    FOOTER_CONTENT_VISIBLE_VARS,
+                    FOOTER_CONTENT_TIMELINE_OFFSET
                 )
             }
         },
@@ -84,11 +97,7 @@ export function AppFooter() {
                 <div
                     ref={boxRef}
                     className={`footer-box flex flex-col items-center justify-between relative overflow-hidden ${styles.footerBox}`}
-                    style={{
-                        width: '120px',
-                        height: '60px',
-                        borderRadius: '100px',
-                    }}
+                    style={COLLAPSED_FOOTER_BOX_STYLE}
                 >
                     <div
                         ref={contentRef}

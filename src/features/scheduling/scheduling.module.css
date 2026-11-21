@@ -1,0 +1,190 @@
+/* Booking: conversation choices and the embedded calendar */
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    list-style: none;
+}
+
+.meetingGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+/* Flat tone blocks, like the home page's project folders. */
+.meetingCard {
+    display: grid;
+    min-height: 230px;
+    align-content: space-between;
+    gap: 1.75rem;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border-radius: var(--editorial-radius-card);
+    background: var(--tone, var(--editorial-yellow));
+    color: var(--tone-ink, var(--editorial-ink));
+    text-align: left;
+    cursor: pointer;
+    transition:
+        transform 200ms var(--editorial-ease),
+        box-shadow 200ms var(--editorial-ease);
+}
+
+.meetingCard:hover:not(:disabled) {
+    box-shadow: 6px 6px 0 var(--editorial-ink);
+    transform: translate(-2px, -2px);
+}
+
+.meetingCard:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.meetingTop,
+.meetingBottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.meetingBottom {
+    flex-wrap: wrap;
+}
+
+.meetingIndex,
+.duration {
+    font-size: var(--editorial-text-micro);
+    font-weight: var(--editorial-weight-label);
+    letter-spacing: var(--editorial-tracking-label);
+    line-height: 1.4;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.meetingArrow {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+}
+
+.meetingTitle {
+    display: block;
+    margin-bottom: 0.65rem;
+    font-size: var(--editorial-title-panel);
+    font-weight: var(--editorial-weight-heading);
+    line-height: 1.18;
+    letter-spacing: var(--editorial-tracking-title);
+}
+
+.meetingDescription {
+    display: block;
+    max-width: 34ch;
+    font-size: var(--editorial-text-label);
+    line-height: 1.65;
+    letter-spacing: var(--editorial-tracking-body);
+    opacity: 0.88;
+}
+
+.duration {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+}
+
+.scheduleFootnote {
+    margin-top: 2rem;
+    color: var(--editorial-muted);
+    font-size: var(--editorial-text-small);
+    line-height: var(--editorial-leading-body);
+}
+
+.calendarHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.calendarTitle {
+    font-size: var(--editorial-title-panel);
+    font-weight: var(--editorial-weight-heading);
+    line-height: 1.18;
+    letter-spacing: var(--editorial-tracking-title);
+    outline: none;
+}
+
+.calendarDuration {
+    color: var(--editorial-muted);
+    font-size: var(--editorial-text-label);
+    font-weight: var(--editorial-weight-body);
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
+.calendarHint {
+    max-width: 60ch;
+    color: var(--editorial-muted);
+    font-size: var(--editorial-text-label);
+    line-height: var(--editorial-leading-body);
+}
+
+.calendarFrame,
+.calendarLoading {
+    width: 100%;
+    min-height: 720px;
+    margin-top: 1.5rem;
+    overflow: hidden;
+    border: 1.5px solid var(--editorial-line);
+    border-radius: var(--editorial-radius-card);
+    background: var(--editorial-surface);
+}
+
+.calendarLoading {
+    display: grid;
+    place-items: center;
+    color: var(--editorial-muted);
+    font-size: var(--editorial-text-label);
+}
+
+.status {
+    color: var(--editorial-muted);
+    font-size: var(--editorial-text-label);
+    line-height: var(--editorial-leading-body);
+}
+
+.calendarFrame > .status {
+    padding: 1.5rem;
+}
+
+.externalLink {
+    margin-top: 1.25rem;
+}
+
+@media (max-width: 600px) {
+    .meetingGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .meetingCard {
+        min-height: 210px;
+    }
+
+    .calendarFrame,
+    .calendarLoading {
+        min-height: 650px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .meetingCard {
+        transition: none;
+    }
+
+    .meetingCard:hover:not(:disabled) {
+        transform: none;
+    }
+}

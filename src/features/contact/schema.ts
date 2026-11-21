@@ -1,8 +1,8 @@
 export const contactLimits = { name: 80, email: 254, message: 5000 } as const
+export const replyLimits = { min: 2, max: 10_000 } as const
 
 const MESSAGE_MIN_LENGTH = 10
 
-/** Returns true when a trimmed, normalized value is acceptable. */
 export type ContactRule = (value: string) => boolean
 
 export const contactRules = {
@@ -22,15 +22,11 @@ export interface ContactFieldDefinition<Name extends string = string> {
     required: boolean
     minLength?: number
     maxLength: number
-    /** Applied after trimming, before validation. */
     normalize?: (value: string) => string
-    /** Checks beyond `required`, `minLength` and `maxLength`. */
     rules?: ReadonlyArray<ContactRule>
     error: string
 }
 
-// One definition drives the rendered field, its HTML constraints and the
-// server-side validation. Add a field by adding an entry.
 const fieldDefinitions = [
     {
         name: 'name',

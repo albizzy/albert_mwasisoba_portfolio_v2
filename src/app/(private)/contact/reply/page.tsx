@@ -9,7 +9,7 @@ import { TextLink } from '@/components/ui/text-link'
 import { routes } from '@/config'
 import { ReplyForm } from '@/features/contact/components/reply-form'
 import { createPageMetadata, withSiteName } from '@/lib/metadata'
-import styles from '@/styles/correspondence.module.css'
+import styles from '@/features/contact/styles/reply.module.css'
 
 export const maxDuration = 60
 export const metadata: Metadata = createPageMetadata({

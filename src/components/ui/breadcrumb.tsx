@@ -38,10 +38,10 @@ function BreadcrumbLink({
 }: React.ComponentProps<'a'> & {
     asChild?: boolean
 }) {
-    const Comp = asChild ? Slot.Root : 'a'
+    const Component = asChild ? Slot.Root : 'a'
 
     return (
-        <Comp
+        <Component
             data-slot="breadcrumb-link"
             className={cn('transition-colors hover:text-foreground', className)}
             {...props}

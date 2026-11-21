@@ -16,7 +16,7 @@ import {
     getPublicContactEmail,
 } from '@/features/contact/server/config'
 import { createPageMetadata, withSiteName } from '@/lib/metadata'
-import styles from '@/styles/correspondence.module.css'
+import styles from '@/features/contact/styles/contact.module.css'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60

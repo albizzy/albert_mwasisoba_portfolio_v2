@@ -6,7 +6,7 @@ if (typeof window !== 'undefined') {
     gsap.registerPlugin(useGSAP)
 }
 
-const selectors = {
+const CHAT_SELECTORS = {
     all: '.chat-subtitle, .problem-item, .solution-bubble, .chat-footer',
     footer: '.chat-footer',
     problem: (index: number) => `.problem-item-${index}`,
@@ -16,19 +16,38 @@ const selectors = {
     subtitle: '.chat-subtitle',
 } as const
 
-function getFitContentWidth(element: HTMLElement) {
-    const originalStyle = element.style.cssText
+const SELECTED_BUBBLE_MAX_WIDTH = '85%'
+const PROBLEM_RESIZE_DURATION_SECONDS = 0.5
+const SOLUTION_REVEAL_OFFSET = '+=1'
+const FOOTER_REVEAL_OFFSET = '+=0.4'
 
-    gsap.set(element, {
-        alignSelf: 'flex-start',
-        maxWidth: '85%',
-        width: 'fit-content',
-    })
+const HIDE_ELEMENTS_VARS: gsap.TweenVars = {
+    opacity: 0,
+    height: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    marginTop: 0,
+    marginBottom: 0,
+    gap: 0,
+    duration: 0,
+    ease: 'power3.out',
+    display: 'none',
+}
 
-    const width = element.getBoundingClientRect().width
-    element.style.cssText = originalStyle
+const SOLUTION_REVEAL_VARS: gsap.TweenVars = {
+    opacity: 1,
+    y: 0,
+    display: 'block',
+    duration: 0.6,
+    ease: 'power3.out',
+}
 
-    return width
+const FOOTER_REVEAL_VARS: gsap.TweenVars = {
+    opacity: 1,
+    y: 0,
+    display: 'flex',
+    duration: 0.6,
+    ease: 'power3.out',
 }
 
 export function useProblemSolutionChat() {
@@ -40,119 +59,20 @@ export function useProblemSolutionChat() {
     useGSAP(
         () => {
             const container = containerRef.current
-
             if (!container) return
 
             if (selectedIndex === null) {
-                const animatedElements =
-                    container.querySelectorAll<HTMLElement>(selectors.all)
-
-                gsap.killTweensOf(animatedElements)
-                gsap.set(animatedElements, { clearProps: 'all' })
-                gsap.killTweensOf(container)
-                gsap.set(container, { clearProps: 'height' })
+                resetChatElements(container)
                 setIsTransitioning(false)
                 return
             }
 
             setIsTransitioning(true)
-            gsap.set(container, {
-                height: container.getBoundingClientRect().height,
-            })
-
-            const subtitle = container.querySelector<HTMLElement>(
-                selectors.subtitle
-            )
-            const otherProblems = Array.from(
-                container.querySelectorAll<HTMLElement>(
-                    selectors.otherProblems(selectedIndex)
-                )
-            )
-            const selectedProblem = container.querySelector<HTMLElement>(
-                selectors.problem(selectedIndex)
-            )
-            const solutions = container.querySelectorAll<HTMLElement>(
-                selectors.solutions
-            )
-            const footer = container.querySelector<HTMLElement>(
-                selectors.footer
-            )
-            const elementsToHide = [
-                ...(subtitle ? [subtitle] : []),
-                ...otherProblems,
-            ]
-            const timeline = gsap.timeline({
+            timelineRef.current = playSelectionTimeline({
+                container,
+                selectedIndex,
                 onComplete: () => setIsTransitioning(false),
             })
-
-            timelineRef.current = timeline
-
-            timeline.to(elementsToHide, {
-                opacity: 0,
-                height: 0,
-                paddingTop: 0,
-                paddingBottom: 0,
-                marginTop: 0,
-                marginBottom: 0,
-                gap: 0,
-                duration: 0,
-                ease: 'power3.out',
-                display: 'none',
-            })
-
-            if (selectedProblem) {
-                const startWidth = selectedProblem.getBoundingClientRect().width
-                const endWidth = getFitContentWidth(selectedProblem)
-
-                gsap.set(selectedProblem, {
-                    alignSelf: 'flex-start',
-                    maxWidth: '85%',
-                    width: startWidth,
-                })
-
-                timeline.to(
-                    selectedProblem,
-                    {
-                        width: endWidth,
-                        duration: 0.5,
-                        ease: 'power3.out',
-                        onComplete: () => {
-                            gsap.set(selectedProblem, {
-                                width: 'fit-content',
-                            })
-                        },
-                    },
-                    '<'
-                )
-            }
-
-            solutions.forEach((solution) => {
-                timeline.to(
-                    solution,
-                    {
-                        opacity: 1,
-                        y: 0,
-                        display: 'block',
-                        duration: 0.6,
-                        ease: 'power3.out',
-                    },
-                    '+=1'
-                )
-            })
-
-            if (footer) {
-                timeline.to(
-                    footer,
-                    {
-                        opacity: 1,
-                        y: 0,
-                        display: 'flex',
-                        duration: 0.6,
-                        ease: 'power3.out',
-                    },
-                    '+=0.4'
-                )
-            }
         },
         {
             dependencies: [selectedIndex],
@@ -177,5 +97,115 @@ export function useProblemSolutionChat() {
         resetChat,
         selectProblem,
         selectedIndex,
+    }
+}
+
+function resetChatElements(container: HTMLElement): void {
+    const animatedElements = container.querySelectorAll<HTMLElement>(
+        CHAT_SELECTORS.all
+    )
+
+    gsap.killTweensOf(animatedElements)
+    gsap.set(animatedElements, { clearProps: 'all' })
+    gsap.killTweensOf(container)
+    gsap.set(container, { clearProps: 'height' })
+}
+
+interface SelectionTimelineOptions {
+    container: HTMLElement
+    selectedIndex: number
+    onComplete: () => void
+}
+
+function playSelectionTimeline({
+    container,
+    selectedIndex,
+    onComplete,
+}: SelectionTimelineOptions): gsap.core.Timeline {
+    gsap.set(container, {
+        height: container.getBoundingClientRect().height,
+    })
+
+    const { elementsToHide, selectedProblem, solutions, footer } =
+        queryChatElements(container, selectedIndex)
+    const timeline = gsap.timeline({ onComplete })
+
+    timeline.to(elementsToHide, HIDE_ELEMENTS_VARS)
+
+    if (selectedProblem) {
+        animateSelectedProblem(timeline, selectedProblem)
+    }
+
+    solutions.forEach((solution) => {
+        timeline.to(solution, SOLUTION_REVEAL_VARS, SOLUTION_REVEAL_OFFSET)
+    })
+
+    if (footer) {
+        timeline.to(footer, FOOTER_REVEAL_VARS, FOOTER_REVEAL_OFFSET)
+    }
+
+    return timeline
+}
+
+function queryChatElements(container: HTMLElement, selectedIndex: number) {
+    const subtitle = container.querySelector<HTMLElement>(
+        CHAT_SELECTORS.subtitle
+    )
+    const otherProblems = Array.from(
+        container.querySelectorAll<HTMLElement>(
+            CHAT_SELECTORS.otherProblems(selectedIndex)
+        )
+    )
+    const selectedProblem = container.querySelector<HTMLElement>(
+        CHAT_SELECTORS.problem(selectedIndex)
+    )
+    const solutions = container.querySelectorAll<HTMLElement>(
+        CHAT_SELECTORS.solutions
+    )
+    const footer = container.querySelector<HTMLElement>(CHAT_SELECTORS.footer)
+    const elementsToHide = [...(subtitle ? [subtitle] : []), ...otherProblems]
+
+    return { elementsToHide, selectedProblem, solutions, footer }
+}
+
+function animateSelectedProblem(
+    timeline: gsap.core.Timeline,
+    selectedProblem: HTMLElement
+): void {
+    const startWidth = selectedProblem.getBoundingClientRect().width
+    const endWidth = measureFitContentWidth(selectedProblem)
+
+    gsap.set(selectedProblem, {
+        alignSelf: 'flex-start',
+        maxWidth: SELECTED_BUBBLE_MAX_WIDTH,
+        width: startWidth,
+    })
+
+    timeline.to(
+        selectedProblem,
+        {
+            width: endWidth,
+            duration: PROBLEM_RESIZE_DURATION_SECONDS,
+            ease: 'power3.out',
+            onComplete: () => {
+                gsap.set(selectedProblem, { width: 'fit-content' })
+            },
+        },
+        '<'
+    )
+}
+
+function measureFitContentWidth(element: HTMLElement): number {
+    const originalStyle = element.style.cssText
+
+    try {
+        gsap.set(element, {
+            alignSelf: 'flex-start',
+            maxWidth: SELECTED_BUBBLE_MAX_WIDTH,
+            width: 'fit-content',
+        })
+        return element.getBoundingClientRect().width
+    } finally {
+        element.style.cssText = originalStyle
     }
 }

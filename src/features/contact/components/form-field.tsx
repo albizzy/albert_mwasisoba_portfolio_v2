@@ -1,6 +1,6 @@
 import { type ChangeEvent, type ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
-import styles from '@/styles/correspondence.module.css'
+import styles from '../styles/contact.module.css'
 
 type Props = {
     label: string

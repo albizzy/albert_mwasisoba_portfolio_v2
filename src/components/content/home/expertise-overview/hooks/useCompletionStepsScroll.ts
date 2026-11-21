@@ -7,6 +7,10 @@ if (typeof window !== 'undefined') {
     gsap.registerPlugin(useGSAP, ScrollTrigger)
 }
 
+const VIEWPORT_VERTICAL_PADDING_PX = 48
+const SCROLL_TRIGGER_START = 'top 80%'
+const SCROLL_TRIGGER_END = 'bottom 20%'
+
 export function useCompletionStepsScroll() {
     const sectionRef = useRef<HTMLElement>(null)
     const viewportRef = useRef<HTMLDivElement>(null)
@@ -16,20 +20,15 @@ export function useCompletionStepsScroll() {
         () => {
             const viewport = viewportRef.current
             const list = listRef.current
-
             if (!viewport || !list) return
 
             gsap.to(list, {
-                y: () => {
-                    const overflow =
-                        list.scrollHeight - (viewport.clientHeight - 48)
-                    return overflow > 0 ? -overflow : 0
-                },
+                y: () => calculateVerticalOverflowOffset(list, viewport),
                 ease: 'none',
                 scrollTrigger: {
                     trigger: sectionRef.current,
-                    start: 'top 80%',
-                    end: 'bottom 20%',
+                    start: SCROLL_TRIGGER_START,
+                    end: SCROLL_TRIGGER_END,
                     scrub: true,
                     invalidateOnRefresh: true,
                 },
@@ -43,4 +42,13 @@ export function useCompletionStepsScroll() {
         sectionRef,
         viewportRef,
     }
+}
+
+function calculateVerticalOverflowOffset(
+    list: HTMLElement,
+    viewport: HTMLElement
+): number {
+    const availableHeight = viewport.clientHeight - VIEWPORT_VERTICAL_PADDING_PX
+    const overflow = list.scrollHeight - availableHeight
+    return overflow > 0 ? -overflow : 0
 }

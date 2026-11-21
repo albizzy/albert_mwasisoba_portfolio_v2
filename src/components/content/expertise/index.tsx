@@ -10,14 +10,20 @@ import { Card } from '@/components/ui/card'
 import { NumberedList } from '@/components/ui/numbered-list'
 import { Panel } from '@/components/ui/panel'
 import { Tag } from '@/components/ui/tag'
-import { servicePillars, approachSteps, technologies, routes } from '@/config'
+import {
+    servicePillars,
+    approachSteps,
+    technologies,
+    routes,
+    type ServicePillar,
+} from '@/config'
 import { toSequenceLabel } from '@/helpers'
 import { ArrowUpRight } from 'lucide-react'
 import { useRef } from 'react'
 import { cn } from '@/lib/utils'
 import styles from './expertise.module.css'
 
-const expertiseAnimations: ReadonlyArray<GsapRevealConfig> = [
+const EXPERTISE_ANIMATIONS: ReadonlyArray<GsapRevealConfig> = [
     {
         target: '.expertise-hero > *',
         preset: 'fade-up',
@@ -51,15 +57,7 @@ const expertiseAnimations: ReadonlyArray<GsapRevealConfig> = [
     },
 ]
 
-function IconBadge({ icon: Icon }: { icon: LucideIcon }) {
-    return (
-        <span className={styles.stepIcon}>
-            <Icon aria-hidden="true" />
-        </span>
-    )
-}
-
-const steps = approachSteps.map((step) => ({
+const APPROACH_LIST_ITEMS = approachSteps.map((step) => ({
     id: step.number,
     title: step.title,
     description: step.description,
@@ -69,7 +67,7 @@ const steps = approachSteps.map((step) => ({
 export function ExpertiseContent() {
     const pageRef = useRef<HTMLDivElement>(null)
 
-    useGsapReveal(pageRef, expertiseAnimations)
+    useGsapReveal(pageRef, EXPERTISE_ANIMATIONS)
 
     return (
         <div ref={pageRef} className="flex w-full flex-col">
@@ -90,47 +88,13 @@ export function ExpertiseContent() {
                 />
 
                 <div className={styles.services}>
-                    {servicePillars.map((service, index) => {
-                        const Icon = service.icon
-
-                        return (
-                            <Card
-                                as="article"
-                                key={service.title}
-                                className={cn('service-card', styles.service)}
-                            >
-                                <div className={styles.serviceTop}>
-                                    <span
-                                        className={styles.serviceIcon}
-                                        data-tone={service.tone}
-                                    >
-                                        <Icon aria-hidden="true" />
-                                    </span>
-                                    <span className={styles.serviceNumber}>
-                                        {toSequenceLabel(index)}
-                                    </span>
-                                </div>
-                                <div className={styles.serviceCopy}>
-                                    <h3 className={styles.serviceTitle}>
-                                        {service.title}
-                                    </h3>
-                                    <p className={styles.serviceText}>
-                                        {service.description}
-                                    </p>
-                                </div>
-                                <ul
-                                    className={styles.capabilities}
-                                    aria-label={`${service.title} capabilities`}
-                                >
-                                    {service.capabilities.map((capability) => (
-                                        <Tag as="li" key={capability}>
-                                            {capability}
-                                        </Tag>
-                                    ))}
-                                </ul>
-                            </Card>
-                        )
-                    })}
+                    {servicePillars.map((service, index) => (
+                        <ServicePillarCard
+                            key={service.title}
+                            service={service}
+                            index={index}
+                        />
+                    ))}
                 </div>
             </Section>
 
@@ -145,7 +109,7 @@ export function ExpertiseContent() {
                     />
                     <Panel as="div">
                         <NumberedList
-                            items={steps}
+                            items={APPROACH_LIST_ITEMS}
                             itemClassName="approach-step"
                         />
                     </Panel>
@@ -191,5 +155,49 @@ export function ExpertiseContent() {
                 </div>
             </Section>
         </div>
+    )
+}
+
+interface ServicePillarCardProps {
+    service: ServicePillar
+    index: number
+}
+
+function ServicePillarCard({ service, index }: ServicePillarCardProps) {
+    const Icon = service.icon
+
+    return (
+        <Card as="article" className={cn('service-card', styles.service)}>
+            <div className={styles.serviceTop}>
+                <span className={styles.serviceIcon} data-tone={service.tone}>
+                    <Icon aria-hidden="true" />
+                </span>
+                <span className={styles.serviceNumber}>
+                    {toSequenceLabel(index)}
+                </span>
+            </div>
+            <div className={styles.serviceCopy}>
+                <h3 className={styles.serviceTitle}>{service.title}</h3>
+                <p className={styles.serviceText}>{service.description}</p>
+            </div>
+            <ul
+                className={styles.capabilities}
+                aria-label={`${service.title} capabilities`}
+            >
+                {service.capabilities.map((capability) => (
+                    <Tag as="li" key={capability}>
+                        {capability}
+                    </Tag>
+                ))}
+            </ul>
+        </Card>
+    )
+}
+
+function IconBadge({ icon: Icon }: { icon: LucideIcon }) {
+    return (
+        <span className={styles.stepIcon}>
+            <Icon aria-hidden="true" />
+        </span>
     )
 }

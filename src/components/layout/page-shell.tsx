@@ -3,17 +3,13 @@ import { cn } from '@/lib/utils'
 import styles from './page-shell.module.css'
 
 interface PageShellProps {
-    /** Use `main` for routes rendered outside the main layout. */
     as?: 'div' | 'main'
-    /** `narrow` for single-column reading pages. */
     width?: 'wide' | 'narrow'
-    /** Fill the viewport, for standalone pages without header and footer. */
     fullHeight?: boolean
     className?: string
     children: ReactNode
 }
 
-/** Outer frame of every interior page: one gutter, one top offset. */
 export function PageShell({
     as: Component = 'div',
     width = 'wide',

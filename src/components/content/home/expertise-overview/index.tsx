@@ -6,6 +6,7 @@ import { Container } from '@/components/layout'
 import { Section } from '@/components/content/sections'
 import { Button } from '@/components/ui/button'
 import { Typography } from '@/components/ui/typography'
+import { routes } from '@/config'
 import { CompletionSteps } from './completion-steps'
 import { expertiseData } from './expertise-data'
 import { useCompletionStepsScroll } from './hooks'
@@ -39,7 +40,7 @@ export function ExpertiseOverview() {
                 </Typography>
 
                 <Button asChild variant="editorialDark" size="pill">
-                    <Link href="/expertise">
+                    <Link href={routes.expertise}>
                         My expertise <ArrowUpRight aria-hidden="true" />
                     </Link>
                 </Button>
