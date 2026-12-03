@@ -78,6 +78,7 @@
     padding-inline: var(--folder-tab-height);
     background: var(--folder-color);
     border-radius: var(--editorial-radius-tab) var(--editorial-radius-tab) 0 0;
+    corner-shape: squircle;
     font-size: clamp(0.6875rem, 0.9vw, 0.875rem);
     font-weight: var(--editorial-weight-label);
     line-height: 1.4;
@@ -112,6 +113,7 @@
     background: var(--folder-color);
     border-radius: 0 0 var(--editorial-radius-panel)
         var(--editorial-radius-panel);
+    corner-shape: squircle;
 }
 
 .content {
@@ -192,6 +194,7 @@
     background: var(--folder-ink);
     color: var(--tag-ink);
     border-radius: var(--editorial-radius-tag);
+    corner-shape: squircle;
     font-size: var(--editorial-text-micro);
     font-weight: var(--editorial-weight-label);
     letter-spacing: 0.08em;
@@ -232,6 +235,7 @@
     border: 4px solid var(--folder-ink);
     background: #fdfdfb;
     border-radius: 16px;
+    corner-shape: squircle;
 }
 
 .previewImage {

@@ -142,6 +142,7 @@
     padding: 0.22em 0.58em 0.24em;
     border: 2px solid var(--editorial-surface);
     border-radius: 999px;
+    corner-shape: squircle;
     background: var(--overview-lime);
     box-shadow:
         0 0.14em 0.28em rgb(var(--editorial-shadow-ink) / 18%),

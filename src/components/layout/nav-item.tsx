@@ -26,7 +26,7 @@ export function NavItem({
     const isCurrentRoute = isActive(pathname, href.toString())
 
     const baseClass =
-        'w-full group relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl px-4 py-3'
+        'w-full group relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl corner-squircle px-4 py-3'
 
     const transitionClass = 'transition-colors duration-200 ease-out'
 

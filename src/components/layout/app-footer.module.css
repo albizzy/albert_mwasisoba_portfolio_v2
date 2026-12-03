@@ -1,6 +1,7 @@
 .footerBox {
     background: var(--editorial-ink);
     color: var(--editorial-paper);
+    corner-shape: squircle;
 }
 
 .socialLinks {

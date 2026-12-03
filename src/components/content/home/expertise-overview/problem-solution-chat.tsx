@@ -22,7 +22,7 @@ export function ProblemSolutionChat({ items }: ProblemSolutionChatProps) {
         <div
             ref={containerRef}
             className={cn(
-                'relative flex flex-col gap-8 overflow-hidden rounded-editorial-panel border-2 border-editorial-ink bg-editorial-paper p-6 md:gap-10 md:p-10 shadow-[8px_8px_0_var(--editorial-line)]',
+                'relative flex flex-col gap-8 overflow-hidden rounded-editorial-panel corner-squircle border-2 border-editorial-ink bg-editorial-paper p-6 md:gap-10 md:p-10 shadow-[8px_8px_0_var(--editorial-line)]',
                 selectedIndex === null && 'transition-all duration-300'
             )}
         >
@@ -55,7 +55,7 @@ export function ProblemSolutionChat({ items }: ProblemSolutionChatProps) {
                                 onClick={() => selectProblem(index)}
                                 disabled={isAnySelected && !isSelected}
                                 className={cn(
-                                    'problem-item w-fit cursor-pointer rounded-2xl border-[1.5px] border-editorial-line bg-editorial-surface p-4 text-left md:p-5',
+                                    'problem-item w-fit cursor-pointer rounded-2xl corner-squircle border-[1.5px] border-editorial-line bg-editorial-surface p-4 text-left md:p-5',
                                     `problem-item-${index}`,
                                     selectedIndex === null &&
                                         'transition-all duration-300',
@@ -84,7 +84,7 @@ export function ProblemSolutionChat({ items }: ProblemSolutionChatProps) {
                         {selectedItem.solutions.map((solution) => (
                             <div
                                 key={solution}
-                                className="solution-bubble hidden w-fit max-w-[85%] translate-y-4 self-end rounded-2xl border-2 border-editorial-ink bg-editorial-blue p-4 text-white opacity-0 md:p-5 shadow-[3px_3px_0_var(--editorial-ink)]"
+                                className="solution-bubble hidden w-fit max-w-[85%] translate-y-4 self-end rounded-2xl corner-squircle border-2 border-editorial-ink bg-editorial-blue p-4 text-white opacity-0 md:p-5 shadow-[3px_3px_0_var(--editorial-ink)]"
                             >
                                 <Typography
                                     as="p"

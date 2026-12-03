@@ -7,6 +7,7 @@
         padding: 0.4rem 0.75rem;
         border: var(--editorial-hairline);
         border-radius: var(--editorial-radius-tag);
+        corner-shape: squircle;
         background: var(--editorial-surface);
         color: var(--editorial-ink);
         font-size: var(--editorial-text-micro);

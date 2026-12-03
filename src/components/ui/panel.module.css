@@ -9,6 +9,7 @@
         padding: 0.8rem 1.5rem;
         border-radius: var(--editorial-radius-tab) var(--editorial-radius-tab) 0
             0;
+        corner-shape: squircle;
         background: var(--editorial-ink);
         color: var(--editorial-surface);
         font-size: var(--editorial-text-small);
@@ -27,6 +28,7 @@
         padding: clamp(1.75rem, 4vw, 3.25rem);
         border: var(--editorial-border);
         border-radius: var(--editorial-radius-panel);
+        corner-shape: squircle;
         background: var(--editorial-surface);
         box-shadow: var(--editorial-shadow-sheet);
     }

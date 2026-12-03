@@ -90,7 +90,7 @@ const variantMapping: Record<
     code: {
         element: 'code',
         classes:
-            'bg-muted text-foreground/80 px-1.5 py-0.5 rounded font-medium',
+            'bg-muted text-foreground/80 px-1.5 py-0.5 rounded corner-squircle font-medium',
     },
 }
 

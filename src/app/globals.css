@@ -322,3 +322,7 @@ html.custom-cursor-active iframe {
     width: min(100% - 2 * var(--section-padding-x), var(--container-max));
     margin-inline: auto;
 }
+
+@utility corner-squircle {
+    corner-shape: round;
+}

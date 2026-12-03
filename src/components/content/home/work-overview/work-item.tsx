@@ -13,7 +13,7 @@ export interface WorkCardProps {
 // Presentation per card style. Add a variant here to support a new card.
 const previewVariants = {
     default: {
-        frame: 'aspect-video rounded-2xl border-2 border-editorial-ink',
+        frame: 'aspect-video rounded-2xl corner-squircle border-2 border-editorial-ink',
         image: 'work-image absolute inset-0 size-full transform-gpu transition-transform duration-700 backface-hidden group-hover:scale-105',
         /** Opts the image into useWorkOverviewAnimation's parallax. */
         parallax: false,

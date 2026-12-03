@@ -95,6 +95,7 @@
         outline: 2px solid var(--editorial-blue);
         outline-offset: 6px;
         border-radius: 4px;
+        corner-shape: squircle;
     }
 
     @media (max-width: 600px) {

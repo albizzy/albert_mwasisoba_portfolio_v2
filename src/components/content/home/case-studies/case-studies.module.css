@@ -20,6 +20,7 @@
     min-height: 48px;
     padding: 12px 24px;
     border-radius: var(--editorial-radius-tab) var(--editorial-radius-tab) 0 0;
+    corner-shape: squircle;
     background: var(--editorial-ink);
     color: var(--editorial-surface);
     font-weight: var(--editorial-weight-label);
@@ -37,6 +38,7 @@
     padding: clamp(1.75rem, 4vw, 3.75rem);
     border: 2px solid var(--editorial-ink);
     border-radius: var(--editorial-radius-panel);
+    corner-shape: squircle;
     background-color: var(--editorial-paper);
     background-image: radial-gradient(#d5d8ca 20px, transparent 0.7px);
     background-size: 18px 18px;
@@ -123,6 +125,7 @@
     min-width: 0;
     border: 1.5px solid var(--editorial-line);
     border-radius: 20px;
+    corner-shape: squircle;
     background: var(--editorial-surface);
     box-shadow: 5px 5px 0 var(--editorial-line);
 }
